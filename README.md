@@ -12,9 +12,7 @@ This project aims to help developers learn how to build lightweight, browser-bas
 
 ## Planned Examples
 
-- Image compression using JavaScript
 - Image resizing with the Canvas API
-- JSON formatting and validation
 - CSV to JSON conversion
 - Regular expression testing
 - PDF processing utilities
