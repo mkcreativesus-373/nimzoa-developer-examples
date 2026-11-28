@@ -42,6 +42,21 @@ Download the HTML file and open it in your browser.
 
 Note: Compression is lossy. Other input formats require further testing.
 
+### JavaScript JSON Formatter & Validator
+
+Format, validate and minify JSON locally.
+
+- JSON syntax validation
+- Readable formatting
+- JSON minification
+- No external dependencies
+
+[View source code](examples/json-formatter/index.html)
+
+Download the HTML file and open it in your browser.
+
+**Testing:** Formatting, invalid JSON detection, minification and clearing passed basic browser tests.
+
 ## Project Goals
 
 - Simple, readable JavaScript
