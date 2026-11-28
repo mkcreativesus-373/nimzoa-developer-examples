@@ -23,6 +23,25 @@ This project aims to help developers learn how to build lightweight, browser-bas
 
 Examples will be added progressively with documentation and usage instructions.
 
+## Available Examples
+
+### JavaScript Image Compressor
+
+Compress images locally using the Canvas API.
+
+- Adjustable JPEG quality
+- Image preview and download
+- File size reduction statistics
+- No external dependencies
+
+[View source code](examples/image-compressor/index.html)
+
+Download the HTML file and open it in your browser.
+
+**Test result:** PNG to JPEG, 380.36 KiB to 24.24 KiB — 93.63% reduction at 75% JPEG quality.
+
+Note: Compression is lossy. Other input formats require further testing.
+
 ## Project Goals
 
 - Simple, readable JavaScript
