@@ -1,1 +1,189 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript Image Compressor | Nimzoa</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    input, button {
+      margin: 10px 0;
+    }
+    button {
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+
+<h1>JavaScript Image Compressor</h1>
+<p>Compress images locally using the Canvas API.</p>
+
+<input type="file" id="file"
+       accept="image/jpeg,image/png,image/webp">
+
+<p>
+  <label for="quality">JPEG quality:</label>
+  <input type="range" id="quality"
+         min="10" max="100" value="75">
+  <span id="qualityValue">75%</span>
+</p>
+
+<button id="compress">Compress Image</button>
+
+<p id="result" role="status"></p>
+<img id="preview" alt="Compressed image preview" hidden>
+<p><a id="download" hidden>Download compressed image</a></p>
+
+<hr>
+
+<p>
+  Explore the full
+  <a href="https://nimzoa.com/tools/compress-image">
+    Nimzoa Image Compressor
+  </a>.
+</p>
+
+<script>
+const fileInput = document.getElementById("file");
+const quality = document.getElementById("quality");
+const result = document.getElementById("result");
+const preview = document.getElementById("preview");
+const download = document.getElementById("download");
+const button = document.getElementById("compress");
+
+let outputURL = null;
+
+quality.addEventListener("input", () => {
+  document.getElementById("qualityValue").textContent =
+    quality.value + "%";
+});
+
+function clearOutput() {
+  if (outputURL) URL.revokeObjectURL(outputURL);
+  outputURL = null;
+  preview.hidden = true;
+  preview.removeAttribute("src");
+  download.hidden = true;
+  download.removeAttribute("href");
+}
+
+fileInput.addEventListener("change", () => {
+  clearOutput();
+  result.textContent = "";
+});
+
+button.addEventListener("click", async () => {
+  clearOutput();
+
+  const file = fileInput.files[0];
+
+  if (!file) {
+    result.textContent = "Please select an image.";
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"]
+      .includes(file.type)) {
+    result.textContent = "Unsupported image format.";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    result.textContent = "Maximum file size is 10 MiB.";
+    return;
+  }
+
+  button.disabled = true;
+  fileInput.disabled = true;
+  quality.disabled = true;
+  result.textContent = "Processing...";
+
+  let bitmap;
+  let canvas;
+
+  try {
+    bitmap = await createImageBitmap(file);
+
+    if (bitmap.width * bitmap.height > 25000000) {
+      throw new Error("Image exceeds the pixel limit.");
+    }
+
+    canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) throw new Error("Canvas is unavailable.");
+
+    // JPEG does not support transparency.
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0);
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        value => value
+          ? resolve(value)
+          : reject(new Error("Compression failed.")),
+        "image/jpeg",
+        Number(quality.value) / 100
+      );
+    });
+
+    if (blob.size >= file.size) {
+      result.textContent =
+        "No size reduction achieved. Try lower quality.";
+      return;
+    }
+
+    const savings =
+      ((1 - blob.size / file.size) * 100).toFixed(2);
+
+    outputURL = URL.createObjectURL(blob);
+
+    preview.src = outputURL;
+    preview.hidden = false;
+
+    download.href = outputURL;
+    download.download =
+      file.name.replace(/\.[^.]+$/, "") + "-compressed.jpg";
+    download.hidden = false;
+
+    result.textContent =
+      `Original: ${(file.size / 1024).toFixed(2)} KiB | ` +
+      `Compressed: ${(blob.size / 1024).toFixed(2)} KiB | ` +
+      `Saved: ${savings}%`;
+
+  } catch (error) {
+    result.textContent = error.message || "Processing failed.";
+  } finally {
+    if (bitmap) bitmap.close();
+
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+
+    button.disabled = false;
+    fileInput.disabled = false;
+    quality.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
 
