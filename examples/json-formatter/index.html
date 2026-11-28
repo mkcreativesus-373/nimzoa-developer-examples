@@ -1,1 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript JSON Formatter | Nimzoa</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 12px;
+      box-sizing: border-box;
+      font-family: monospace;
+      font-size: 14px;
+      resize: vertical;
+    }
+    button {
+      padding: 10px 16px;
+      margin: 8px 4px 8px 0;
+      cursor: pointer;
+    }
+    #status {
+      font-weight: bold;
+    }
+    .success { color: #15803d; }
+    .error { color: #dc2626; }
+  </style>
+</head>
+<body>
+
+<h1>JavaScript JSON Formatter & Validator</h1>
+
+<p>Format, validate and minify JSON directly in your browser.</p>
+
+<label for="input">Enter JSON:</label>
+<textarea id="input"
+  placeholder='{"name":"Nimzoa","free":true}'
+  spellcheck="false"></textarea>
+
+<div>
+  <button id="format">Format JSON</button>
+  <button id="validate">Validate JSON</button>
+  <button id="minify">Minify JSON</button>
+  <button id="clear">Clear</button>
+</div>
+
+<p id="status" role="status"></p>
+
+<label for="output">Output:</label>
+<textarea id="output" readonly></textarea>
+
+<hr>
+
+<p>
+  Explore the full
+  <a href="https://nimzoa.com/tools/json-formatter">
+    Nimzoa JSON Formatter
+  </a>.
+</p>
+
+<p>
+  Note: Validation checks JSON syntax, not a schema.
+  Large integers may lose precision, and duplicate
+  object keys may be overwritten during parsing.
+</p>
+
+<script>
+const input = document.getElementById("input");
+const output = document.getElementById("output");
+const status = document.getElementById("status");
+
+function showStatus(message, success) {
+  status.textContent = message;
+  status.className = success ? "success" : "error";
+}
+
+function processJSON(action) {
+  output.value = "";
+
+  const raw = input.value.trim();
+
+  if (!raw) {
+    showStatus("Please enter JSON data.", false);
+    return;
+  }
+
+  if (raw.length > 2000000) {
+    showStatus("Input exceeds the example's size limit.", false);
+    return;
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+
+    if (action === "format") {
+      output.value = JSON.stringify(parsed, null, 2);
+      showStatus("JSON formatted successfully.", true);
+    } else if (action === "minify") {
+      output.value = JSON.stringify(parsed);
+      showStatus("JSON minified successfully.", true);
+    } else {
+      showStatus("Valid JSON syntax.", true);
+    }
+  } catch (error) {
+    showStatus("Invalid JSON: " + error.message, false);
+  }
+}
+
+document.getElementById("format")
+  .addEventListener("click", () => processJSON("format"));
+
+document.getElementById("validate")
+  .addEventListener("click", () => processJSON("validate"));
+
+document.getElementById("minify")
+  .addEventListener("click", () => processJSON("minify"));
+
+document.getElementById("clear")
+  .addEventListener("click", () => {
+    input.value = "";
+    output.value = "";
+    status.textContent = "";
+    status.className = "";
+    input.focus();
+  });
+
+input.addEventListener("input", () => {
+  output.value = "";
+  status.textContent = "";
+  status.className = "";
+});
+</script>
+
+</body>
+</html>
 
